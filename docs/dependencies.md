@@ -12,7 +12,7 @@ are shared byte-identically between the two game archives.
 | --- | --- | --- | --- | --- |
 | FFmpeg | SE1 | 8.1 (release tarball) | LGPL-2.1-or-later | `Scripts/build_ffmpeg.sh` |
 | DXVK Native + `Patches/dxvk/` series | both | tag `v3.1.1` + patch-series hash | zlib | `Scripts/build_dxvk.sh` |
-| SDL3 | both | tag `release-3.4.12` | zlib | `Scripts/build_sdl3.sh` |
+| SDL3 + `Patches/sdl3/` series | both | tag `release-3.4.12` + patch-series hash | zlib | `Scripts/build_sdl3.sh` |
 | vkd3d-proton + `Patches/vkd3d-proton/` series | SE2 | commit `3dfc6f07…` + patch-series hash | LGPL-2.1 | `Scripts/build_vkd3d_proton.sh` |
 | DirectX Shader Compiler + `Patches/dxc/` series | SE2 | tag `v1.9.2607` (commit `0d3ee6b5…`) + patch-series hash | NCSA/LLVM Release License | `Scripts/build_dxc.sh` |
 | AMD FidelityFX SDK + `Patches/fidelityfx/` series | SE2 | tag `v2.3.0` (commit `60f4ea81…`), shader compiler tag `v1.1.4` + patch-series hash | MIT | `Scripts/build_fidelityfx.sh` |
@@ -184,8 +184,9 @@ same build is staged into **both** game archives as `libSDL3.so`. DXVK and the
 SDL3 it was compiled against are then always a matched set.
 
 **Produces:** `libSDL3.so` — the real file under the bare name, with
-`DT_RPATH=$ORIGIN`, in the SE1 and SE2 archives (identical bytes). The
-binary is unmodified upstream SDL3; no patch series applies to it.
+`DT_RPATH=$ORIGIN`, in the SE1 and SE2 archives (identical bytes). It is
+upstream SDL3 with the small patch series in
+[Patches/sdl3/](../Patches/sdl3/README.md) applied (a Wayland clipboard fix).
 
 **The SONAME matters here.** The shipped file is `libSDL3.so`, but DXVK
 dlopens `libSDL3.so.0` — the SONAME inside the binary. Those only meet

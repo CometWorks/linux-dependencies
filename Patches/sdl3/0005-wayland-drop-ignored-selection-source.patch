@@ -1,0 +1,20 @@
+diff --git a/src/video/wayland/SDL_waylanddatamanager.c b/src/video/wayland/SDL_waylanddatamanager.c
+index 55fd108..6b60a44 100644
+--- a/src/video/wayland/SDL_waylanddatamanager.c
++++ b/src/video/wayland/SDL_waylanddatamanager.c
+@@ -515,6 +515,15 @@ void Wayland_data_offer_notify_from_mimes(SDL_WaylandDataOffer *offer, bool chec
+             i++;
+         }
+         new_mime_types[nformats] = NULL;
++
++        /* Another client owns the selection now, so drop our source even if
++         * the compositor never sent it wl_data_source.cancelled. That happens
++         * when it ignored our set_selection: no valid serial yet, or a serial
++         * older than the current selection. A source left behind here would
++         * answer every later clipboard read with nothing. */
++        if (offer->data_device && offer->data_device->selection_source) {
++            Wayland_data_source_destroy(offer->data_device->selection_source);
++        }
+     }
+ 
+     SDL_SendClipboardUpdate(false, new_mime_types, nformats);

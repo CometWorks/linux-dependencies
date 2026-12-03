@@ -123,7 +123,8 @@ Add, edit or remove `Patches/<dep>/NNNN-*.patch` files; each series' hash is
 part of its dependency's cache stamp, so the next build rebuilds that
 dependency automatically. The patched DXVK ships **in both archives** (built
 once, copied), so a DXVK patch change affects SE1 and SE2 consumers alike —
-test accordingly; vkd3d-proton ships in the SE2 archive only. For every
+test accordingly; so does SDL3 (`Patches/sdl3/`); vkd3d-proton ships in the
+SE2 archive only. For every
 patch, record in the series' README.md what it fixes and where it came from.
 Patches are applied with `git apply` in byte-wise filename order. DXC patches
 ship in the SE2 archive only. `Patches/fidelityfx/` is the one series with
@@ -142,8 +143,12 @@ compiles against. Test accordingly.
    with an explicit message; update `EXPECTED_SONAME` there — and check the
    consumers, because DXVK dlopens the SONAME and the shipped file is named
    `libSDL3.so`, so the two only meet through the consumer's preload.
-3. The shipped file name stays bare, so no expected-file list changes.
-4. Refresh `Licenses/SDL3-README.txt` — it names the version and the tag —
+3. If a patch under `Patches/sdl3/` no longer applies, rebase it or drop it
+   when the new release has the fix; see the provenance table in
+   `Patches/sdl3/README.md`.
+4. Run `tests/sdl3-wayland-clipboard/run.sh` (Docker) on the new build.
+5. The shipped file name stays bare, so no expected-file list changes.
+6. Refresh `Licenses/SDL3-README.txt` — it names the version and the tag —
    and re-copy `Licenses/SDL3-LICENSE.txt` from upstream's `LICENSE.txt` if
    the copyright line moved.
 
