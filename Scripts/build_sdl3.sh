@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # build_sdl3.sh
 #
-# Builds SDL3 from upstream sources into a build-local prefix and stages
-# libSDL3.so into the build/Libraries (SE1) and build/Libraries-SE2 (SE2)
-# staging folders.
+# Builds SDL3 from upstream sources, with the patch series under
+# Patches/sdl3/ applied, into a build-local prefix and stages libSDL3.so into
+# the build/Libraries (SE1) and build/Libraries-SE2 (SE2) staging folders.
 #
 # SDL3 serves two purposes here:
 #
@@ -83,6 +83,7 @@ LIBRARIES_DIR="${LIBRARIES_DIR:-$BUILD_DIR/Libraries}"
 LIBRARIES_SE2_DIR="${LIBRARIES_SE2_DIR:-$BUILD_DIR/Libraries-SE2}"
 JOBS="${JOBS:-$(nproc)}"
 
+PATCHES_DIR="$REPO_DIR/Patches/sdl3"
 SDL3_SRC_DIR="$BUILD_DIR/SDL"
 SDL3_BUILD_DIR="$SDL3_SRC_DIR/_build"
 STAMP_FILE="$BUILD_DIR/sdl3.stamp"
@@ -98,7 +99,21 @@ EXPECTED_SONAME="libSDL3.so.0"
 # before the change is rebuilt rather than re-staged: the tag alone would
 # still match and the old, differently-configured library would ship.
 CONFIG_REV="2"
-STAMP_CONTENT="$SDL3_TAG config$CONFIG_REV"
+
+# The patch series is part of the cache key, like DXVK's: adding, editing or
+# removing a patch rebuilds the library. LC_ALL=C pins the sort order.
+PATCH_FILES=()
+if [ -d "$PATCHES_DIR" ]; then
+    while IFS= read -r p; do
+        PATCH_FILES+=("$p")
+    done < <(find "$PATCHES_DIR" -maxdepth 1 -name '*.patch' | LC_ALL=C sort)
+fi
+if [ "${#PATCH_FILES[@]}" -gt 0 ]; then
+    PATCH_HASH="$(cat "${PATCH_FILES[@]}" | sha256sum | cut -d' ' -f1)"
+else
+    PATCH_HASH="no-patches"
+fi
+STAMP_CONTENT="$SDL3_TAG config$CONFIG_REV patches=$PATCH_HASH"
 
 CLEAN=0
 PRINT_STAMP=0
@@ -157,6 +172,24 @@ else
     git -C "$SDL3_SRC_DIR" fetch --depth 1 origin "tag" "$SDL3_TAG" || true
     git -C "$SDL3_SRC_DIR" -c advice.detachedHead=false checkout "$SDL3_TAG"
 fi
+
+# ---- reset to pristine, then apply the patch series -------------------------
+# The cached clone may carry a previous run's patches. Reverting tracked files
+# is enough: the build dir (_build/) is untracked and stays, so ninja only
+# recompiles the files the series touches.
+
+echo "==> Resetting SDL3 source tree to pristine $SDL3_TAG"
+git -C "$SDL3_SRC_DIR" checkout -- .
+
+for p in "${PATCH_FILES[@]+"${PATCH_FILES[@]}"}"; do
+    echo "==> Applying $(basename "$p")"
+    if ! git -C "$SDL3_SRC_DIR" apply "$p"; then
+        echo "ERROR: patch failed to apply: $p" >&2
+        echo "       The series under Patches/sdl3/ needs a rebase onto" >&2
+        echo "       $SDL3_TAG. See docs/maintenance.md." >&2
+        exit 1
+    fi
+done
 
 # ---- configure + build + install -------------------------------------------
 # Tests and examples are off because nothing here runs them and they roughly

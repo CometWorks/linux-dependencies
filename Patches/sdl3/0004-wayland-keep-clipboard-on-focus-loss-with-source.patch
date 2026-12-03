@@ -1,0 +1,28 @@
+From 1f63082bb6fee5cb81d2fd8b4a227f10606e44df Mon Sep 17 00:00:00 2001
+From: Frank Praznik <frank.praznik@gmail.com>
+Date: Mon, 16 Nov 2026 22:32:43 -0500
+Subject: [PATCH] wayland: Don't clear the clipboard on focus loss when a
+ selection source is active
+
+Don't clear the clipboard when losing focus while a selection source is set, or data currently being referenced by the source will be freed.
+
+Fixes #16742
+---
+ src/video/wayland/SDL_waylandevents.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/video/wayland/SDL_waylandevents.c b/src/video/wayland/SDL_waylandevents.c
+index 8456f010716ec..73d4bb1523694 100644
+--- a/src/video/wayland/SDL_waylandevents.c
++++ b/src/video/wayland/SDL_waylandevents.c
+@@ -2156,7 +2156,9 @@ static void keyboard_handle_leave(void *data, struct wl_keyboard *keyboard,
+     if (seat->data_device->selection_offer) {
+         Wayland_data_offer_destroy(seat->data_device->selection_offer);
+         seat->data_device->selection_offer = NULL;
+-        Wayland_data_offer_notify_from_mimes(NULL, false);
++        if (!seat->data_device->selection_source) {
++            Wayland_data_offer_notify_from_mimes(NULL, false);
++        }
+     }
+ }
+ 

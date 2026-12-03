@@ -9,9 +9,11 @@ License
 -------
 zlib license. See SDL3-LICENSE.txt in this directory for the full text.
 
-The library is unmodified upstream SDL3 — no patches are applied. The only
-post-build change to the binary is a patchelf step setting DT_RPATH=$ORIGIN,
-matching every other library in this archive.
+The library is upstream SDL3 with the patch series under Patches/sdl3/ of the
+CometWorks/linux-dependencies repository applied: a fix to the Wayland
+clipboard (see Patches/sdl3/README.md there). The only post-build change to
+the binary is a patchelf step setting DT_RPATH=$ORIGIN, matching every other
+library in this archive.
 
 Source code
 -----------
@@ -19,8 +21,9 @@ The library is built from the upstream release tag:
 
     https://github.com/libsdl-org/SDL  @  release-3.4.12
 
-The exact build configuration used to produce the shipped binary is in the
-CometWorks/linux-dependencies repository at Scripts/build_sdl3.sh:
+The exact build configuration and the patches applied to the shipped binary
+are in the CometWorks/linux-dependencies repository at Scripts/build_sdl3.sh
+and Patches/sdl3/:
 
     https://github.com/CometWorks/linux-dependencies
 

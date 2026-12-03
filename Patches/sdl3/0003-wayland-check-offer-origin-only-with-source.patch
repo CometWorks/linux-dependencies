@@ -1,0 +1,26 @@
+From 725f63e72842de09f385fef636c34227ab53d194 Mon Sep 17 00:00:00 2001
+From: Frank Praznik <frank.praznik@gmail.com>
+Date: Sat, 31 Oct 2026 10:41:45 -0400
+Subject: [PATCH] wayland: Only check data offer origin data if a source is
+ present
+
+Some clipboard managers will copy the entire contents of the clipboard, including the origin metadata, and offer it when the source is cancelled. The origin should only be checked if there is currently an active source to avoid discarding valid offers that may have origin metadata.
+
+(cherry picked from commit 7fec6014a85999da3202b5f7feb3c835334c760d)
+---
+ src/video/wayland/SDL_waylandevents.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/video/wayland/SDL_waylandevents.c b/src/video/wayland/SDL_waylandevents.c
+index c779a637324f1..8456f010716ec 100644
+--- a/src/video/wayland/SDL_waylandevents.c
++++ b/src/video/wayland/SDL_waylandevents.c
+@@ -3006,7 +3006,7 @@ static void data_device_handle_selection(void *data, struct wl_data_device *wl_d
+     Wayland_data_offer_destroy(data_device->selection_offer);
+     data_device->selection_offer = offer;
+     if (notify) {
+-        Wayland_data_offer_notify_from_mimes(offer, true);
++        Wayland_data_offer_notify_from_mimes(offer, data_device->selection_source != NULL);
+     }
+ }
+ 
